@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build York Klima APK
 
 on:
   workflow_dispatch:
@@ -8,19 +8,26 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
 
-      - run: unzip -q york-klima-source.zip -d app
+      - run: flutter config --jdk-dir="$JAVA_HOME"
 
-      - run: flutter pub get
-        working-directory: app
-
-      - run: flutter build apk --release
+      - run: |
+          mkdir -p app
+          unzip -oq york-klima-source.zip -d app
+          flutter pub get
+          flutter build apk --release
         working-directory: app
 
       - uses: actions/upload-artifact@v4
